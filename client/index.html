@@ -31,5 +31,24 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Diagnostic: initialize Aminos only after the site has loaded.
+      function loadAminos() {
+        const script = document.createElement('script');
+        script.src = 'https://app.aminos.ai/js/chat_plugin.js';
+        script.async = true;
+        script.dataset.botId = '43558';
+        script.dataset.loadState = 'loading';
+        script.onload = () => { script.dataset.loadState = 'loaded'; };
+        script.onerror = () => {
+          script.dataset.loadState = 'failed';
+          console.warn('Aminos chat unavailable; website remains independent.');
+        };
+        document.body.appendChild(script);
+      }
+      window.addEventListener('load', () => {
+        window.setTimeout(loadAminos, 2000);
+      }, { once: true });
+    </script>
   </body>
 </html>
