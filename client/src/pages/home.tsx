@@ -1,102 +1,24 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useInView,
-  AnimatePresence,
-} from "framer-motion";
-import {
-  ArrowUpRight,
-  Phone,
-  MessageSquare,
-  Globe,
-  Link2,
-  RefreshCw,
-  Code,
-  Smartphone,
-  ChevronDown,
-} from "lucide-react";
-import { SiFacebook, SiInstagram } from "react-icons/si";
-
-function useCustomCursor() {
-  const cursorRef = useRef<HTMLDivElement>(null);
-  const dotRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const cursor = cursorRef.current;
-    const dot = dotRef.current;
-    if (!cursor || !dot) return;
-
-    let mouseX = 0;
-    let mouseY = 0;
-    let cursorX = 0;
-    let cursorY = 0;
-
-    const onMouseMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      dot.style.left = `${e.clientX}px`;
-      dot.style.top = `${e.clientY}px`;
-    };
-
-    const onMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (target.closest("a, button, [data-hover]")) {
-        cursor.classList.add("hovering");
-      }
-    };
-
-    const onMouseOut = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (target.closest("a, button, [data-hover]")) {
-        cursor.classList.remove("hovering");
-      }
-    };
-
-    const animate = () => {
-      cursorX += (mouseX - cursorX) * 0.12;
-      cursorY += (mouseY - cursorY) * 0.12;
-      cursor.style.left = `${cursorX}px`;
-      cursor.style.top = `${cursorY}px`;
-      requestAnimationFrame(animate);
-    };
-
-    window.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseover", onMouseOver);
-    document.addEventListener("mouseout", onMouseOut);
-    animate();
-
-    return () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseover", onMouseOver);
-      document.removeEventListener("mouseout", onMouseOut);
-    };
-  }, []);
-
-  return { cursorRef, dotRef };
-}
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Menu, X, Phone, MessageSquare, Globe, Link2, RefreshCw, Code, Smartphone } from "lucide-react";
+import "./home.css";
 
 function ScrollReveal({
   children,
-  direction = "left",
-  delay = 0,
   className = "",
 }: {
   children: React.ReactNode;
-  direction?: "left" | "right";
-  delay?: number;
   className?: string;
 }) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
-
+  const isInView = useInView(ref, { once: true, margin: "-64px" });
+  const reduceMotion = useReducedMotion();
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, x: direction === "left" ? -80 : 80 }}
-      animate={isInView ? { opacity: 1, x: 0 } : {}}
-      transition={{ duration: 0.8, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
+      initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: reduceMotion ? 0 : 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
       className={className}
     >
       {children}
@@ -104,228 +26,81 @@ function ScrollReveal({
   );
 }
 
-function ParallaxSection({
-  children,
-  speed = 0.3,
-  className = "",
-}: {
-  children: React.ReactNode;
-  speed?: number;
-  className?: string;
-}) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [100 * speed, -100 * speed]);
-
-  return (
-    <div ref={ref} className={`relative ${className}`}>
-      <motion.div style={{ y }}>{children}</motion.div>
-    </div>
-  );
-}
-
 function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => setOpen(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
+    if (!open) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
 
   return (
-    <motion.nav
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, delay: 0.2 }}
-      className={`fixed top-0 left-0 right-0 z-[9999] transition-all duration-500 ${
-        scrolled
-          ? "bg-[#e6e6e6]/90 backdrop-blur-md border-b border-[#191919]/10"
-          : ""
-      }`}
-    >
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 flex items-center justify-between h-16 md:h-20">
+    <header className="asap-header">
+      <div className="asap-wrap asap-header-inner">
+        <a className="asap-brand" href="#hero" onClick={closeMenu} aria-label="ASAP the Agency home">
+          <span><span className="asap-brand-mark">AS</span>AP</span>
+          <span className="asap-brand-label">THE AGENCY</span>
+        </a>
+        <nav className={`asap-nav${open ? " is-open" : ""}`} id="primary-navigation" aria-label="Main navigation">
+          <a href="#services" onClick={closeMenu}>Services</a>
+          <a href="#process" onClick={closeMenu}>Process</a>
+          <a href="#about" onClick={closeMenu}>About</a>
+          <a className="asap-book-link asap-mobile-book" href="https://calendar.app.google/VsFj1QWbVNASCKTm6" target="_blank" rel="noopener noreferrer" onClick={closeMenu}>
+            Start a conversation <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </nav>
+        <a className="asap-book-link asap-header-cta" href="https://calendar.app.google/VsFj1QWbVNASCKTm6" target="_blank" rel="noopener noreferrer">
+          Start a conversation <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
         <button
-          onClick={() => scrollTo("hero")}
-          className="flex items-center cursor-none"
-          data-hover
-          data-testid="link-logo"
+          ref={menuButtonRef}
+          className="asap-menu-button"
+          type="button"
+          aria-expanded={open}
+          aria-controls="primary-navigation"
+          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+          onClick={() => setOpen((value) => !value)}
         >
-          <span className="font-bold text-xl tracking-tight">
-            <span className="text-[#dc2626]">AS</span>
-            <span className="text-[#191919]">AP</span>
-            <span className="ml-2 text-[0.55rem] font-semibold tracking-[0.14em] text-[#191919]/60">
-              THE AGENCY
-            </span>
-          </span>
-        </button>
-        <div className="hidden md:flex items-center gap-8">
-          {[
-            { label: "Services", id: "services" },
-            { label: "Process", id: "process" },
-            { label: "About", id: "about" },
-          ].map((item) => (
-            <button
-              key={item.id}
-              onClick={() => scrollTo(item.id)}
-              className="text-[#191919]/70 text-sm tracking-widest uppercase font-medium transition-colors duration-300 hover:text-[#dc2626] cursor-none"
-              data-hover
-              data-testid={`link-nav-${item.id}`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <button
-          onClick={() => scrollTo("cta")}
-          className="bg-[#dc2626] text-[#e6e6e6] px-5 py-2.5 text-sm font-semibold tracking-wider uppercase transition-all duration-300 hover:bg-[#991b1b] rounded-md cursor-none"
-          data-hover
-          data-testid="button-nav-cta"
-        >
-          Get Started
+          {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         </button>
       </div>
-    </motion.nav>
+    </header>
   );
 }
 
 function HeroSection() {
-  const { scrollYProgress } = useScroll();
-  const opacity = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 0.2], [1, 0.95]);
-
-  const words = [
-    {
-      parts: [
-        { text: "A", red: true },
-        { text: "I", red: false },
-      ],
-    },
-    {
-      parts: [
-        { text: "S", red: true },
-        { text: "oftware", red: false },
-      ],
-    },
-    {
-      parts: [
-        { text: "A", red: true },
-        { text: "utomation", red: false },
-      ],
-    },
-    {
-      parts: [
-        { text: "P", red: true },
-        { text: "artners", red: false },
-      ],
-    },
-  ];
-
   return (
-    <motion.section
-      id="hero"
-      style={{ opacity, scale }}
-      className="relative min-h-screen flex flex-col justify-center overflow-hidden bg-[#e6e6e6] pt-20"
-    >
-      <div className="swiss-grid-line vertical" style={{ left: "8%" }} />
-      <div className="swiss-grid-line vertical" style={{ left: "25%" }} />
-      <div className="swiss-grid-line vertical" style={{ left: "50%" }} />
-      <div className="swiss-grid-line vertical" style={{ left: "75%" }} />
-      <div className="swiss-grid-line vertical" style={{ left: "92%" }} />
-      <div className="swiss-grid-line horizontal" style={{ top: "20%" }} />
-      <div className="swiss-grid-line horizontal" style={{ top: "50%" }} />
-      <div className="swiss-grid-line horizontal" style={{ top: "80%" }} />
-
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 w-full relative z-10">
-        <motion.p
-          initial={{ opacity: 0, x: -60 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, delay: 0.4 }}
-          className="text-[#dc2626] text-sm md:text-base tracking-[0.3em] uppercase font-medium mb-6 md:mb-10"
-          data-testid="text-hero-label"
-        >
-          ASAP THE AGENCY
-        </motion.p>
-
-        <div className="mb-8 md:mb-12">
-          {words.map((word, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: -100 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.5 + i * 0.1 }}
-              className="inline-block mr-3 md:mr-6"
-            >
-              <span
-                className="text-[clamp(2.5rem,8vw,7rem)] md:text-[clamp(4rem,9vw,8rem)] font-bold leading-[0.95] tracking-tighter"
-                data-testid={`text-hero-word-${i}`}
-              >
-                {word.parts.map((part, j) => (
-                  <span
-                    key={j}
-                    className={part.red ? "text-[#dc2626]" : "text-[#191919]"}
-                  >
-                    {part.text}
-                  </span>
-                ))}
-              </span>
-            </motion.div>
-          ))}
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, x: -60 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, delay: 1.2 }}
-          className="flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-8"
-        >
-          <p
-            className="text-[#191919]/60 text-lg md:text-xl tracking-wide font-light max-w-md"
-            data-testid="text-hero-tagline"
-          >
-            AI that works for your business.
-          </p>
-          <div className="flex items-center gap-3">
-            <motion.div
-              className="w-12 h-[1px] bg-[#dc2626]"
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.8, delay: 1.5 }}
-              style={{ originX: 0 }}
-            />
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.8 }}
-              className="text-[#191919]/40 text-xs tracking-[0.2em] uppercase"
-            >
-              Scroll to explore
-            </motion.span>
+    <section id="hero" className="asap-hero">
+      <div className="asap-wrap asap-hero-content">
+        <ScrollReveal>
+          <p className="asap-eyebrow asap-hero-kicker">AI SOFTWARE AUTOMATION PARTNERS</p>
+          <h1 className="asap-hero-title"><span>Make work</span><span className="asap-red">work better.</span></h1>
+          <div className="asap-hero-deck">
+            <p className="asap-hero-subline">AI that works for your business.</p>
+            <p className="asap-hero-statement">A clearer system for the conversations, follow-ups and tasks that move a business forward.</p>
           </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2, duration: 1 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
-        >
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            <ChevronDown className="w-6 h-6 text-[#191919]/30" />
-          </motion.div>
-        </motion.div>
+          <div className="asap-hero-actions">
+            <a
+              className="asap-book-link"
+              href="https://calendar.app.google/VsFj1QWbVNASCKTm6"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Book a free strategy call <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+        </ScrollReveal>
       </div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -649,299 +424,96 @@ const servicesData = [
   },
 ];
 
-function ServicesSection() {
-  const [activeTab, setActiveTab] = useState("rise");
-  const activeService = servicesData.find((s) => s.id === activeTab)!;
-
+function OutcomesBand() {
   return (
-    <section
-      id="services"
-      className="relative py-24 md:py-32 bg-[#191919] overflow-hidden"
-    >
-      <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#dc2626]/30 to-transparent" />
-      <div className="absolute inset-0">
-        <div
-          className="swiss-grid-line vertical"
-          style={{ left: "25%", backgroundColor: "rgba(230,230,230,0.03)" }}
-        />
-        <div
-          className="swiss-grid-line vertical"
-          style={{ left: "50%", backgroundColor: "rgba(230,230,230,0.03)" }}
-        />
-        <div
-          className="swiss-grid-line vertical"
-          style={{ left: "75%", backgroundColor: "rgba(230,230,230,0.03)" }}
-        />
+    <section className="asap-outcomes" aria-label="What better systems make possible">
+      <div className="asap-wrap asap-outcomes-inner">
+        {["Respond faster", "Capture more leads", "Automate repetitive work"].map((item) => (
+          <div className="asap-outcome" key={item}><span className="asap-outcome-mark" aria-hidden="true" />{item}</div>
+        ))}
       </div>
-
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative z-10">
-        <ScrollReveal direction="right">
-          <p
-            className="text-[#dc2626] text-sm tracking-[0.3em] uppercase font-medium mb-3"
-            data-testid="text-services-label"
-          >
-            What We Do
-          </p>
-          <h2
-            className="text-[#e6e6e6] text-4xl md:text-6xl font-bold tracking-tight mb-4"
-            data-testid="text-services-title"
-          >
-            Our Services
-          </h2>
-          <p
-            className="text-[#e6e6e6]/50 text-lg max-w-2xl mb-12 md:mb-16"
-            data-testid="text-services-subtitle"
-          >
-            AI-powered solutions designed to automate your workflows, capture
-            more leads, and accelerate growth.
-          </p>
-        </ScrollReveal>
-
-        <ScrollReveal direction="right" delay={0.2}>
-          <div
-            className="flex flex-wrap gap-2 mb-10 md:mb-14"
-            data-testid="tabs-services"
-          >
-            {servicesData.map((service) => (
-              <button
-                key={service.id}
-                onClick={() => setActiveTab(service.id)}
-                className={`px-4 py-2.5 text-sm font-medium tracking-wider uppercase transition-all duration-300 rounded-md cursor-none whitespace-nowrap ${
-                  activeTab === service.id
-                    ? "bg-[#dc2626] text-[#e6e6e6]"
-                    : "bg-[#e6e6e6]/5 text-[#e6e6e6]/60 hover:bg-[#e6e6e6]/10 hover:text-[#e6e6e6]"
-                }`}
-                data-hover
-                data-testid={`tab-service-${service.id}`}
-              >
-                {service.label}
-              </button>
-            ))}
-          </div>
-        </ScrollReveal>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-            data-testid={`content-service-${activeTab}`}
-          >
-            <div className="grid md:grid-cols-2 gap-10 md:gap-16">
-              <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-[#dc2626]/10 rounded-md flex items-center justify-center">
-                    <activeService.icon className="w-5 h-5 text-[#dc2626]" />
-                  </div>
-                  <h3
-                    className="text-[#e6e6e6] text-2xl md:text-3xl font-bold tracking-tight"
-                    data-testid="text-service-tagline"
-                  >
-                    {activeService.tagline}
-                  </h3>
-                </div>
-                <p
-                  className="text-[#e6e6e6]/80 text-lg font-medium mb-4"
-                  data-testid="text-service-intro"
-                >
-                  {activeService.content.intro}
-                </p>
-                <p
-                  className="text-[#e6e6e6]/50 leading-relaxed mb-8"
-                  data-testid="text-service-description"
-                >
-                  {activeService.content.description}
-                </p>
-
-                <h4 className="text-[#dc2626] text-sm tracking-[0.2em] uppercase font-medium mb-5">
-                  Why Choose This?
-                </h4>
-                <div className="space-y-4">
-                  {activeService.content.whyChoose.map((item, i) => (
-                    <div key={i} className="flex gap-3">
-                      <div className="w-1 bg-[#dc2626]/40 rounded-full flex-shrink-0 mt-1" />
-                      <div>
-                        <p className="text-[#e6e6e6] font-semibold text-sm mb-1">
-                          {item.title}
-                        </p>
-                        <p className="text-[#e6e6e6]/50 text-sm leading-relaxed">
-                          {item.desc}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h4 className="text-[#dc2626] text-sm tracking-[0.2em] uppercase font-medium mb-6">
-                  How It Works
-                </h4>
-                <div className="space-y-6">
-                  {activeService.content.howItWorks.map((step, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, x: 30 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.1, duration: 0.5 }}
-                      className="relative pl-8 group"
-                    >
-                      <div className="absolute left-0 top-0 w-5 h-5 rounded-full border-2 border-[#dc2626]/40 flex items-center justify-center group-hover:border-[#dc2626] transition-colors duration-300">
-                        <div className="w-2 h-2 rounded-full bg-[#dc2626]/60 group-hover:bg-[#dc2626] transition-colors duration-300" />
-                      </div>
-                      {i < activeService.content.howItWorks.length - 1 && (
-                        <div className="absolute left-[9px] top-6 w-[2px] h-[calc(100%+8px)] bg-[#e6e6e6]/10" />
-                      )}
-                      <h5 className="text-[#e6e6e6] font-semibold mb-1.5">
-                        {step.title}
-                      </h5>
-                      <p className="text-[#e6e6e6]/50 text-sm leading-relaxed">
-                        {step.desc}
-                      </p>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#dc2626]/30 to-transparent" />
     </section>
   );
 }
 
-function ProcessSection() {
-  const steps = [
-    {
-      num: "01",
-      title: "Discovery",
-      desc: "We listen to your challenges, understand your market, and identify the automation opportunities hiding in your workflow.",
-    },
-    {
-      num: "02",
-      title: "Strategy",
-      desc: "Our team architects a tailored solution — mapping out AI integrations, funnel flows, and conversion touchpoints.",
-    },
-    {
-      num: "03",
-      title: "Build",
-      desc: "We deploy our AI agents, design your systems, and build custom software — all engineered for measurable results.",
-    },
-    {
-      num: "04",
-      title: "Launch & Scale",
-      desc: "Go live with confidence. We monitor performance, optimize continuously, and scale with your growth.",
-    },
-  ];
-
+function AccordionServices() {
+  const [expanded, setExpanded] = useState<string | null>(null);
   return (
-    <section
-      id="process"
-      className="relative py-24 md:py-32 bg-[#e6e6e6] overflow-hidden"
-    >
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12">
-        <ScrollReveal direction="left">
-          <p
-            className="text-[#dc2626] text-sm tracking-[0.3em] uppercase font-medium mb-3"
-            data-testid="text-process-label"
-          >
-            Our Approach
-          </p>
-          <h2
-            className="text-[#191919] text-4xl md:text-6xl font-bold tracking-tight mb-4"
-            data-testid="text-process-title"
-          >
-            The ASAP Process
-          </h2>
-          <p
-            className="text-[#191919]/50 text-lg max-w-2xl mb-16"
-            data-testid="text-process-subtitle"
-          >
-            From first conversation to full deployment, we move fast without
-            cutting corners.
-          </p>
-        </ScrollReveal>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-          {steps.map((step, i) => (
-            <ScrollReveal
-              key={i}
-              direction={i % 2 === 0 ? "left" : "right"}
-              delay={i * 0.15}
-            >
-              <ParallaxSection speed={0.1 * (i + 1)}>
-                <div
-                  className="group relative p-6 bg-[#191919] rounded-md glow-subtle-hover transition-all duration-500 min-h-[200px]"
-                  data-testid={`card-process-${step.num}`}
-                >
-                  <span className="text-[#dc2626] text-5xl font-bold opacity-20 absolute top-4 right-4 group-hover:opacity-40 transition-opacity duration-500">
-                    {step.num}
+    <section className="asap-section asap-services" id="services">
+      <div className="asap-wrap">
+        <div className="asap-services-top">
+          <div>
+            <p className="asap-eyebrow">Services / built around the work</p>
+            <h2 className="asap-section-heading"><span>More capable.</span><span className="serif">Less overloaded.</span></h2>
+          </div>
+          <p className="asap-intro-copy">Practical systems that take friction out of the day—designed around the way your business actually runs.</p>
+        </div>
+        <div className="asap-service-list">
+          {servicesData.map((service, index) => {
+            const isExpanded = expanded === service.id;
+            const panelId = `service-panel-${service.id}`;
+            return (
+              <article className="asap-service" key={service.id}>
+                <button className="asap-service-toggle" type="button" aria-expanded={isExpanded} aria-controls={panelId} onClick={() => setExpanded(isExpanded ? null : service.id)}>
+                  <span className="asap-service-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="asap-service-info">
+                    <span className="asap-service-title">
+                      <span className="asap-service-name">{service.tagline}</span>
+                      <span className="asap-service-category">{service.label}</span>
+                    </span>
+                    <span className="asap-service-summary">{service.content.intro}</span>
                   </span>
-                  <h3 className="text-[#e6e6e6] text-xl font-bold mb-3 mt-8">
-                    {step.title}
-                  </h3>
-                  <p className="text-[#e6e6e6]/50 text-sm leading-relaxed">
-                    {step.desc}
-                  </p>
-                  <div className="absolute bottom-0 left-0 w-0 h-[2px] bg-[#dc2626] group-hover:w-full transition-all duration-700" />
+                  <span className="asap-service-chevron" aria-hidden="true">{isExpanded ? "−" : "+"}</span>
+                </button>
+                <div className="asap-service-panel" id={panelId} hidden={!isExpanded}>
+                  <p className="asap-service-lede">{service.content.intro}</p>
+                  <p className="asap-service-description">{service.content.description}</p>
+                  <div className="asap-service-detail-grid">
+                    <div>
+                      <h3 className="asap-detail-heading">How it works</h3>
+                      {service.content.howItWorks.map((step) => (
+                        <div className="asap-detail-item" key={step.title}><h4>{step.title}</h4><p>{step.desc}</p></div>
+                      ))}
+                    </div>
+                    <div>
+                      <h3 className="asap-detail-heading">Why choose this</h3>
+                      {service.content.whyChoose.map((reason) => (
+                        <div className="asap-detail-item" key={reason.title}><h4>{reason.title}</h4><p>{reason.desc}</p></div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              </ParallaxSection>
-            </ScrollReveal>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
-function StatsSection() {
-  const stats = [
-    { value: "98%", label: "Client Retention" },
-    { value: "5x", label: "Average ROI" },
-    { value: "24/7", label: "AI Availability" },
-    { value: "< 1s", label: "Response Time" },
+function ProcessSection() {
+  const steps = [
+    { title: "Listen", description: "We start with the real work: where time goes, what gets missed, and what would make the day easier." },
+    { title: "Design", description: "Together, we shape a useful system around your people, your customers, and the tools you already rely on." },
+    { title: "Build", description: "We make it work in the real world, then refine it with your team as the business changes." },
   ];
-
   return (
-    <section className="relative py-20 md:py-28 bg-[#dc2626] overflow-hidden">
-      <div className="absolute inset-0 opacity-10">
-        <div
-          className="swiss-grid-line vertical"
-          style={{ left: "20%", backgroundColor: "#191919" }}
-        />
-        <div
-          className="swiss-grid-line vertical"
-          style={{ left: "40%", backgroundColor: "#191919" }}
-        />
-        <div
-          className="swiss-grid-line vertical"
-          style={{ left: "60%", backgroundColor: "#191919" }}
-        />
-        <div
-          className="swiss-grid-line vertical"
-          style={{ left: "80%", backgroundColor: "#191919" }}
-        />
-      </div>
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative z-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
-          {stats.map((stat, i) => (
-            <ScrollReveal
-              key={i}
-              direction={i % 2 === 0 ? "left" : "right"}
-              delay={i * 0.1}
-            >
-              <div className="text-center" data-testid={`stat-${i}`}>
-                <p className="text-[#e6e6e6] text-4xl md:text-6xl font-bold tracking-tight mb-2">
-                  {stat.value}
-                </p>
-                <p className="text-[#e6e6e6]/70 text-sm tracking-[0.2em] uppercase">
-                  {stat.label}
-                </p>
-              </div>
-            </ScrollReveal>
+    <section className="asap-section asap-process" id="process">
+      <div className="asap-wrap">
+        <div className="asap-process-head">
+          <div>
+            <p className="asap-eyebrow">A clear way forward</p>
+            <h2 className="asap-section-heading"><span>Start with the work.</span><span className="serif">Then find the right tool.</span></h2>
+          </div>
+          <p className="asap-process-note">Good technology follows a good understanding of what needs to change.</p>
+        </div>
+        <div className="asap-process-grid">
+          {steps.map((step) => (
+            <article className="asap-process-card" key={step.title}>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+            </article>
           ))}
         </div>
       </div>
@@ -951,135 +523,14 @@ function StatsSection() {
 
 function AboutSection() {
   return (
-    <section
-      id="about"
-      className="relative py-24 md:py-32 bg-[#191919] overflow-hidden"
-    >
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12">
-        <div className="grid md:grid-cols-2 gap-12 md:gap-20 items-center">
-          <ScrollReveal direction="right">
-            <p
-              className="text-[#dc2626] text-sm tracking-[0.3em] uppercase font-medium mb-3"
-              data-testid="text-about-label"
-            >
-              About ASAP
-            </p>
-            <h2
-              className="text-[#e6e6e6] text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight"
-              data-testid="text-about-title"
-            >
-              We build the systems that let you focus on what matters
-            </h2>
-          </ScrollReveal>
-
-          <ScrollReveal direction="right" delay={0.2}>
-            <div className="space-y-6">
-              <p
-                className="text-[#e6e6e6]/60 leading-relaxed text-lg"
-                data-testid="text-about-p1"
-              >
-                ASAP the Agency — AI Software Automation Partners — brings
-                practical AI, thoughtful software, and effective automation
-                together to solve real business needs. We don't believe in
-                bloated platforms or generic tools; every solution is built
-                around your specific goals.
-              </p>
-              <p
-                className="text-[#e6e6e6]/60 leading-relaxed"
-                data-testid="text-about-p2"
-              >
-                From reviving dead leads with our R.I.S.E. system to building
-                custom software that scales with your ambitions, ASAP is the
-                partner that moves as fast as you think. Our AI agents work
-                around the clock so your team can focus on closing deals and
-                growing your business.
-              </p>
-              <div className="flex items-center gap-4 pt-2">
-                <div className="w-12 h-[2px] bg-[#dc2626]" />
-                <p className="text-[#e6e6e6]/40 text-sm tracking-wider">
-                  Founded on the principle that speed and quality aren't
-                  mutually exclusive.
-                </p>
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function TestimonialSection() {
-  const testimonials = [
-    {
-      quote:
-        "ASAP's Front Desk service replaced our need for a full-time receptionist. Jessica handles every call like a pro.",
-      // author: "Marketing Director",
-      // company: "Growth Dynamics Co.",
-    },
-    {
-      quote:
-        "R.I.S.E. brought back 23% of our dead leads in the first month. That's revenue we'd completely written off.",
-      // author: "VP of Sales",
-      // company: "TechScale Solutions",
-    },
-    {
-      quote:
-        "The DM Dispatch service tripled our Instagram response rate overnight. Our engagement has never been higher.",
-      // author: "Social Media Manager",
-      // company: "BrandForce Agency",
-    },
-  ];
-
-  return (
-    <section className="relative py-24 md:py-32 bg-[#e6e6e6] overflow-hidden">
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12">
-        <ScrollReveal direction="left">
-          <p
-            className="text-[#dc2626] text-sm tracking-[0.3em] uppercase font-medium mb-3"
-            data-testid="text-testimonials-label"
-          >
-            Testimonials
-          </p>
-          <h2
-            className="text-[#191919] text-4xl md:text-5xl font-bold tracking-tight mb-16"
-            data-testid="text-testimonials-title"
-          >
-            What Our Clients Say
-          </h2>
-        </ScrollReveal>
-
-        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-          {testimonials.map((t, i) => (
-            <ScrollReveal
-              key={i}
-              direction={i % 2 === 0 ? "left" : "right"}
-              delay={i * 0.15}
-            >
-              <ParallaxSection speed={0.05 * (i + 1)}>
-                <div
-                  className="bg-[#191919] p-8 rounded-md glow-subtle-hover transition-all duration-500 group relative"
-                  data-testid={`card-testimonial-${i}`}
-                >
-                  <div className="text-[#dc2626] text-6xl font-bold opacity-20 leading-none mb-4 group-hover:opacity-40 transition-opacity duration-500">
-                    &ldquo;
-                  </div>
-                  <p className="text-[#e6e6e6]/70 leading-relaxed mb-8 text-sm">
-                    {t.quote}
-                  </p>
-                  <div>
-                    <p className="text-[#e6e6e6] font-semibold text-sm">
-                      {t.author}
-                    </p>
-                    <p className="text-[#e6e6e6]/40 text-xs tracking-wider">
-                      {t.company}
-                    </p>
-                  </div>
-                  <div className="absolute bottom-0 left-0 w-0 h-[2px] bg-[#dc2626] group-hover:w-full transition-all duration-700" />
-                </div>
-              </ParallaxSection>
-            </ScrollReveal>
-          ))}
+    <section className="asap-about" id="about">
+      <div className="asap-wrap asap-about-grid">
+        <div className="asap-monogram" role="img" aria-label="AS slash AP"><span>AS/AP</span></div>
+        <div className="asap-about-copy">
+          <p className="asap-eyebrow">About ASAP</p>
+          <h2 className="asap-section-heading"><span>Useful by design.</span><span className="serif">Human by default.</span></h2>
+          <p>ASAP means AI Software Automation Partners. We bring practical AI, thoughtful software, and effective automation together to solve real business needs. We don't believe in bloated platforms or generic tools; every solution is built around your specific goals.</p>
+          <p>Our role is to make technology easier to put to work—so your team can spend less energy keeping up and more energy moving the business forward.</p>
         </div>
       </div>
     </section>
@@ -1088,54 +539,15 @@ function TestimonialSection() {
 
 function CTASection() {
   return (
-    <section
-      id="cta"
-      className="relative py-24 md:py-32 bg-[#191919] overflow-hidden"
-    >
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-[#dc2626]/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#dc2626]/3 rounded-full blur-3xl" />
-      </div>
-
-      <div className="max-w-[800px] mx-auto px-6 md:px-12 text-center relative z-10">
-        <ScrollReveal direction="left">
-          <p
-            className="text-[#dc2626] text-sm tracking-[0.3em] uppercase font-medium mb-4"
-            data-testid="text-cta-label"
-          >
-            Ready to Move?
-          </p>
-          <h2
-            className="text-[#e6e6e6] text-4xl md:text-6xl font-bold tracking-tight mb-6 leading-tight"
-            data-testid="text-cta-title"
-          >
-            Let's Build Something
-            <br />
-            <span className="text-[#dc2626]">Extraordinary</span>
-          </h2>
-          <p
-            className="text-[#e6e6e6]/50 text-lg mb-10 max-w-lg mx-auto"
-            data-testid="text-cta-subtitle"
-          >
-            Book a free strategy session and discover how ASAP can automate your
-            growth. No commitments, no pressure — just results-driven
-            conversation.
-          </p>
-        </ScrollReveal>
-
-        <ScrollReveal direction="right" delay={0.2}>
-          <a
-            href="https://calendar.app.google/VsFj1QWbVNASCKTm6"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 bg-[#dc2626] text-[#e6e6e6] px-8 py-4 text-base font-semibold tracking-wider uppercase transition-all duration-300 hover:bg-[#991b1b] rounded-md animate-pulse-glow cursor-none group"
-            data-hover
-            data-testid="link-cta-calendar"
-          >
-            Book Your Free Strategy Call
-            <ArrowUpRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
-          </a>
-        </ScrollReveal>
+    <section className="asap-cta" id="cta">
+      <div className="asap-wrap asap-cta-inner">
+        <div>
+          <p className="asap-eyebrow">A practical next step</p>
+          <h2 className="asap-cta-heading">Let's make work<span>work better.</span></h2>
+        </div>
+        <a className="asap-book-link" href="https://calendar.app.google/VsFj1QWbVNASCKTm6" target="_blank" rel="noopener noreferrer">
+          Book a conversation <ArrowUpRight size={17} aria-hidden="true" />
+        </a>
       </div>
     </section>
   );
@@ -1143,34 +555,12 @@ function CTASection() {
 
 function Footer() {
   return (
-    <footer className="bg-[#191919] border-t border-[#e6e6e6]/10 py-12">
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center" data-testid="text-footer-logo">
-            <span className="font-bold text-xl">
-              <span className="text-[#e6e6e6]">ASAP</span>
-            </span>
-            <span className="ml-2 text-xs font-semibold tracking-[0.14em] text-[#e6e6e6]/60">
-              THE AGENCY
-            </span>
-          </div>
-          <p
-            className="text-[#e6e6e6]/30 text-sm tracking-wider"
-            data-testid="text-footer-copyright"
-          >
-            &copy; {new Date().getFullYear()} ASAP. All rights reserved.
-          </p>
-          <div className="flex items-center gap-4">
-            <a href="https://www.facebook.com/chriscastanuela" target="_blank" rel="noopener noreferrer" className="text-[#e6e6e6]/40 hover:text-[#dc2626] transition-colors duration-300 cursor-none" data-hover data-testid="link-facebook">
-              <SiFacebook className="w-5 h-5" />
-            </a>
-            <a href="https://www.instagram.com/_thechriscast/" target="_blank" rel="noopener noreferrer" className="text-[#e6e6e6]/40 hover:text-[#dc2626] transition-colors duration-300 cursor-none" data-hover data-testid="link-instagram">
-              <SiInstagram className="w-5 h-5" />
-            </a>
-          </div>
-          <p className="text-[#e6e6e6]/20 text-xs tracking-widest uppercase">
-            AI that works for your business.
-          </p>
+    <footer className="asap-footer">
+      <div className="asap-wrap asap-footer-inner">
+        <a className="asap-footer-brand" href="#hero" aria-label="ASAP the Agency home"><span className="asap-brand-mark">AS</span>AP <span className="asap-brand-label">THE AGENCY</span></a>
+        <div className="asap-footer-socials" aria-label="Social media">
+          <a href="https://www.facebook.com/chriscastanuela" target="_blank" rel="noopener noreferrer" aria-label="Facebook">Facebook</a>
+          <a href="https://www.instagram.com/_thechriscast/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">Instagram</a>
         </div>
       </div>
     </footer>
@@ -1178,21 +568,16 @@ function Footer() {
 }
 
 export default function Home() {
-  const { cursorRef, dotRef } = useCustomCursor();
-
   return (
-    <div className="relative">
-      <div ref={cursorRef} className="custom-cursor hidden md:block" />
-      <div ref={dotRef} className="custom-cursor-dot hidden md:block" />
+    <main className="asap-page">
       <Navbar />
       <HeroSection />
-      <ServicesSection />
+      <OutcomesBand />
+      <AccordionServices />
       <ProcessSection />
-      <StatsSection />
       <AboutSection />
-      <TestimonialSection />
       <CTASection />
       <Footer />
-    </div>
+    </main>
   );
 }
