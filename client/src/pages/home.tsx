@@ -159,9 +159,11 @@ function Navbar() {
           data-testid="link-logo"
         >
           <span className="font-bold text-xl tracking-tight">
-            <span className="text-[#dc2626]">A</span>
-            <span className="text-[#191919]">spire</span>
-            <span className="text-[#dc2626]">It</span>
+            <span className="text-[#dc2626]">AS</span>
+            <span className="text-[#191919]">AP</span>
+            <span className="ml-2 text-[0.55rem] font-semibold tracking-[0.14em] text-[#191919]/60">
+              THE AGENCY
+            </span>
           </span>
         </button>
         <div className="hidden md:flex items-center gap-8">
@@ -203,8 +205,7 @@ function HeroSection() {
     {
       parts: [
         { text: "A", red: true },
-        { text: "spire", red: false },
-        { text: "It", red: true },
+        { text: "I", red: false },
       ],
     },
     {
@@ -219,11 +220,10 @@ function HeroSection() {
         { text: "utomation", red: false },
       ],
     },
-    { parts: [{ text: "&", red: false }] },
     {
       parts: [
         { text: "P", red: true },
-        { text: "romotion", red: false },
+        { text: "artners", red: false },
       ],
     },
   ];
@@ -251,7 +251,7 @@ function HeroSection() {
           className="text-[#dc2626] text-sm md:text-base tracking-[0.3em] uppercase font-medium mb-6 md:mb-10"
           data-testid="text-hero-label"
         >
-          AspireIt Software Automation & Promotion
+          ASAP THE AGENCY
         </motion.p>
 
         <div className="mb-8 md:mb-12">
@@ -290,8 +290,7 @@ function HeroSection() {
             className="text-[#191919]/60 text-lg md:text-xl tracking-wide font-light max-w-md"
             data-testid="text-hero-tagline"
           >
-            We can when we{" "}
-            <span className="text-[#dc2626] font-semibold">AspireIt</span>
+            AI that works for your business.
           </p>
           <div className="flex items-center gap-3">
             <motion.div
@@ -979,10 +978,11 @@ function AboutSection() {
                 className="text-[#e6e6e6]/60 leading-relaxed text-lg"
                 data-testid="text-about-p1"
               >
-                AspireIt Software Automation & Promotion is where cutting-edge
-                AI meets practical business solutions. We don't believe in
-                bloated platforms or generic tools — every solution we build is
-                engineered for your specific needs.
+                ASAP the Agency — AI Software Automation Partners — brings
+                practical AI, thoughtful software, and effective automation
+                together to solve real business needs. We don't believe in
+                bloated platforms or generic tools; every solution is built
+                around your specific goals.
               </p>
               <p
                 className="text-[#e6e6e6]/60 leading-relaxed"
@@ -1148,19 +1148,11 @@ function Footer() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center" data-testid="text-footer-logo">
             <span className="font-bold text-xl">
-              {/* <span className="text-[#dc2626]">A</span> */}
               <span className="text-[#e6e6e6]">ASAP</span>
-              {/* <span className="text-[#dc2626]">It</span> */}
             </span>
-            {/* <span className="text-[#e6e6e6] font-bold text-xl ml-2">
-              <span className="text-[#dc2626]">S</span>oftware
+            <span className="ml-2 text-xs font-semibold tracking-[0.14em] text-[#e6e6e6]/60">
+              THE AGENCY
             </span>
-            <span className="text-[#e6e6e6] font-bold text-xl ml-2">
-              <span className="text-[#dc2626]">A</span>utomation &
-            </span>
-            <span className="text-[#e6e6e6] font-bold text-xl ml-2">
-              <span className="text-[#dc2626]">P</span>romotion
-            </span> */}
           </div>
           <p
             className="text-[#e6e6e6]/30 text-sm tracking-wider"
@@ -1177,7 +1169,7 @@ function Footer() {
             </a>
           </div>
           <p className="text-[#e6e6e6]/20 text-xs tracking-widest uppercase">
-            We can when we AspireIt
+            AI that works for your business.
           </p>
         </div>
       </div>
