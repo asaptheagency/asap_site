@@ -106,6 +106,28 @@ function HeroSection() {
 
 const servicesData = [
   {
+    id: "google-reviews",
+    label: "Reputation Automation",
+    icon: MessageSquare,
+    tagline: "Google Review Automation",
+    content: {
+      intro: "Turn completed jobs into more genuine Google reviews — automatically. $197/month.",
+      description: "Your customers are busy, and so is your team. ASAP sets up and manages a simple review system that checks in after each completed job, asks eligible customers for honest feedback, and follows up once. Build a stronger online reputation without adding another task to your day.",
+      howItWorks: [
+        { title: "Check in after every completed job", desc: "A personalized text checks how the service went and helps your team identify any concerns." },
+        { title: "Ask for an honest Google review", desc: "Eligible customers receive the same Google review link, regardless of their feedback or rating. Opt-outs are respected." },
+        { title: "Send one gentle reminder", desc: "Customers who have not clicked the review link receive a short follow-up, making it easier to share their experience." },
+        { title: "Reconnect with past customers", desc: "Launch a review request campaign for eligible past customers who can be contacted, and monitor incoming reviews." },
+      ],
+      whyChoose: [
+        { title: "Build trust with future customers", desc: "A steady flow of genuine feedback helps prospects understand what it is like to work with your business." },
+        { title: "Make asking for reviews effortless", desc: "Your team can focus on serving customers while the review requests and follow-ups run in the background." },
+        { title: "Stay on top of your reputation", desc: "Manage incoming reviews, with response automation and alerts for feedback that needs personal attention." },
+        { title: "Simple monthly pricing", desc: "$197 per month for a managed review automation system. No guaranteed review count or ranking claims." },
+      ],
+    },
+  },
+  {
     id: "rise",
     label: "R.I.S.E.",
     icon: RefreshCw,
@@ -468,6 +490,11 @@ function AccordionServices() {
                 <div className="asap-service-panel" id={panelId} hidden={!isExpanded}>
                   <p className="asap-service-lede">{service.content.intro}</p>
                   <p className="asap-service-description">{service.content.description}</p>
+                  {service.id === "google-reviews" && (
+                    <a className="asap-book-link" href="https://calendar.app.google/VsFj1QWbVNASCKTm6" target="_blank" rel="noopener noreferrer">
+                      Get started — $197/month <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  )}
                   <div className="asap-service-detail-grid">
                     <div>
                       <h3 className="asap-detail-heading">How it works</h3>
